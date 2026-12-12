@@ -342,6 +342,46 @@ static inline int lg_drm_bridge_attach(struct drm_encoder *encoder,
 #define lg_bridge_phy_attach_args struct drm_bridge *bridge
 #endif
 
+/*
+ * The legacy (non-atomic) bridge enable/disable callbacks were removed in
+ * kernel v7.3; from that point on only the atomic variants are supported.
+ */
+#if defined(LG_DRM_BRIDGE_FUNCS_HAS_ENABLE)
+#define lg_bridge_enable_args		struct drm_bridge *bridge
+#define lg_bridge_enable_setting(func)	.enable = func,
+#define lg_bridge_disable_setting(func)	.disable = func,
+#else
+#define lg_bridge_enable_args		struct drm_bridge *bridge, \
+					struct lg_drm_atomic_state *state
+#define lg_bridge_enable_setting(func)	.atomic_enable = func,
+#define lg_bridge_disable_setting(func)	.atomic_disable = func,
+#endif
+
+/*
+ * Bridges implementing the atomic hooks must also provide the atomic state
+ * bookkeeping hooks, they are mandatory there. The create-state hook was
+ * renamed from atomic_reset() by commit ("drm/bridge: rename atomic_reset to
+ * atomic_create_state") in v7.3, so it only needs to be provided once the
+ * legacy callbacks are gone.
+ */
+#if defined(LG_DRM_BRIDGE_FUNCS_HAS_ENABLE)
+#define lg_bridge_state_settings()
+#else
+#define lg_bridge_state_settings() \
+	.atomic_create_state = drm_atomic_helper_bridge_create_state, \
+	.atomic_duplicate_state = drm_atomic_helper_bridge_duplicate_state, \
+	.atomic_destroy_state = drm_atomic_helper_bridge_destroy_state,
+#endif
+
+static inline bool lg_vma_is_cow_mapping(struct vm_area_struct *vma)
+{
+#if defined(LG_VMA_IS_COW_MAPPING_PRESENT)
+	return vma_is_cow_mapping(vma);
+#else
+	return is_cow_mapping(vma->vm_flags);
+#endif
+}
+
 #if defined(LG_DRM_CRTC_HELPER_FUNCS_HAS_GET_SCANOUT_POSITION)
 #define lg_get_scanout_position_setting(func) .get_scanout_position = func
 #else

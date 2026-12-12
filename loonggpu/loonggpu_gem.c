@@ -67,7 +67,7 @@ static int loonggpu_gem_object_mmap(struct drm_gem_object *obj, struct vm_area_s
          * instead. Clearing VM_MAYWRITE prevents the mapping from ever
          * becoming writable and makes is_cow_mapping(vm_flags) false.
          */
-        if (is_cow_mapping(vma->vm_flags) &&
+        if (lg_vma_is_cow_mapping(vma) &&
             !(vma->vm_flags & VM_ACCESS_FLAGS))
                 vm_flags_clear(vma, VM_MAYWRITE);
 

@@ -869,7 +869,7 @@ static const struct drm_connector_funcs bridge_phy_connector_funcs = {
 /**
  * @section Bridge-phy core functions
  */
-static void bridge_phy_enable(struct drm_bridge *bridge)
+static void bridge_phy_enable(lg_bridge_enable_args)
 {
 	struct loonggpu_bridge_phy *phy = to_bridge_phy(bridge);
 
@@ -882,7 +882,7 @@ static void bridge_phy_enable(struct drm_bridge *bridge)
 		phy->cfg_funcs->hdmi_audio(phy);
 }
 
-static void bridge_phy_disable(struct drm_bridge *bridge)
+static void bridge_phy_disable(lg_bridge_enable_args)
 {
 	struct loonggpu_bridge_phy *phy = to_bridge_phy(bridge);
 
@@ -977,8 +977,9 @@ static int bridge_phy_attach (lg_bridge_phy_attach_args)
 }
 
 static const struct drm_bridge_funcs bridge_funcs = {
-	.enable = bridge_phy_enable,
-	.disable = bridge_phy_disable,
+	lg_bridge_state_settings()
+	lg_bridge_enable_setting(bridge_phy_enable)
+	lg_bridge_disable_setting(bridge_phy_disable)
 	.attach = bridge_phy_attach,
 };
 

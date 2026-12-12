@@ -1360,6 +1360,23 @@ compile_test() {
             compile_check_conftest "$CODE" "LG_VM_FLAGS_SET" "" "types"
         ;;
 
+        vma_is_cow_mapping)
+            #
+            # Determine if vma_is_cow_mapping() is present.
+            #
+            # Changed by commit ("mm: convert is_cow_mapping() to use vma_flags_t")
+            # in v7.3, where is_cow_mapping(vm_flags_t) was replaced by
+            # vma_is_cow_mapping(struct vm_area_struct *).
+            #
+            CODE="
+            #include <linux/mm.h>
+            typeof(vma_is_cow_mapping) conftest_vma_is_cow_mapping;
+            bool conftest_vma_is_cow_mapping(const struct vm_area_struct *vma) {
+                return false;
+            }"
+            compile_check_conftest "$CODE" "LG_VMA_IS_COW_MAPPING_PRESENT" "" "types"
+        ;;
+
 
         sysfs_emit)
             #
@@ -1682,6 +1699,21 @@ compile_test() {
                 return drm_bridge_attach(encoder, bridge, previous, flags);
             }"
             compile_check_conftest "$CODE" "LG_DRM_BRIDGE_ATTACH_HAS_FLAGS_ARG" "" "types"
+        ;;
+
+        drm_bridge_funcs_has_enable)
+            #
+            # Determine if drm_bridge_funcs->enable exists.
+            #
+            # The legacy (non-atomic) bridge enable/disable callbacks were
+            # removed in v7.3, only the atomic variants remain.
+            #
+            CODE="
+            #include <drm/drm_bridge.h>
+            int conftest_drm_bridge_funcs_has_enable(void) {
+                return offsetof(struct drm_bridge_funcs, enable);
+            }"
+            compile_check_conftest "$CODE" "LG_DRM_BRIDGE_FUNCS_HAS_ENABLE" "" "types"
         ;;
 
         drm_sched_priority)
